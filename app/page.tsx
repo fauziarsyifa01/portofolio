@@ -1,69 +1,77 @@
-import Image from "next/image";
+"use client";
+
+import { useMemo, useState } from "react";
+import { ArrowDown, ArrowUpRight, Award, BriefcaseBusiness, Check, ChevronRight, Download, FileText, GraduationCap, Grid2X2, Layers3, LayoutList, Map, MapPin, Menu, Search, SlidersHorizontal, Sparkles } from "lucide-react";
+import { AtlasMap } from "@/components/atlas-map";
+import { ProjectVisual } from "@/components/project-visual";
+import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { categories, profile, projects, type CategoryId, type Project } from "@/lib/portfolio";
+
+type Filter = CategoryId | "all";
+
+function CategoryLabel({ category }: { category: CategoryId }) {
+  const item = categories.find((entry) => entry.id === category);
+  return <span className="category-label"><i style={{ backgroundColor: item?.color }} />{item?.label}</span>;
+}
+
+function SectionHeading({ eyebrow, title, description }: { eyebrow: string; title: string; description: string }) {
+  return <div className="section-heading"><p className="eyebrow">{eyebrow}</p><h2>{title}</h2><p>{description}</p></div>;
+}
+
+function DetailOutput({ project }: { project: Project }) {
+  if (project.kind === "spatial") return <div className="detail-output"><div className="detail-map"><AtlasMap projects={[project]} detail /></div><p className="output-caption"><Layers3 size={16} /> Contoh layer GeoJSON interaktif. Ganti dengan data SHP/GeoJSON proyek asli.</p></div>;
+  if (project.kind === "policy") return <div className="detail-output"><div className="pdf-preview"><div className="pdf-toolbar"><FileText size={17} /> Preview dokumen ilustratif <span>1 / 1</span></div><iframe title="Contoh policy brief PDF" src="/sample-policy-brief.pdf#toolbar=0" /></div><a className="text-link" href="/sample-policy-brief.pdf" target="_blank" rel="noopener noreferrer">Buka PDF contoh <ArrowUpRight size={16} /></a></div>;
+  if (project.kind === "concept") return <div className="detail-output"><div className="detail-map"><AtlasMap projects={[project]} detail /></div><p className="output-caption"><Layers3 size={16} /> Model massa bangunan ilustratif. Geser dan putar peta untuk melihat konsep 3D.</p></div>;
+  if (project.kind === "survey") return <div className="detail-output"><div className="survey-gallery"><div><ProjectVisual project={project} /><span>01 / Karakter jalan</span></div><div><ProjectVisual project={project} /><span>02 / Aktivitas kawasan</span></div><div><ProjectVisual project={project} /><span>03 / Catatan lapangan</span></div></div><p className="output-caption">Visual galeri sementara. Ganti dengan foto dan temuan survei asli.</p></div>;
+  if (project.kind === "data") return <div className="detail-output"><div className="data-preview"><div className="data-preview-head"><span>Contoh visualisasi indikator</span><span>DATA ILUSTRATIF</span></div><div className="data-bars">{[47, 66, 55, 81, 74, 92].map((height, index) => <div key={index}><span style={{ height: `${height}%` }} /><small>{["A", "B", "C", "D", "E", "F"][index]}</small></div>)}</div><div className="data-preview-footer">Akses layanan per wilayah <span>Skala relatif / ilustrasi</span></div><div className="data-table"><div><strong>Wilayah</strong><strong>Indeks akses</strong></div>{[["Wilayah A", "47"], ["Wilayah B", "66"], ["Wilayah C", "55"]].map(([label, value]) => <div key={label}><span>{label}</span><span>{value} / 100</span></div>)}</div></div></div>;
+  return <div className="detail-output"><ProjectVisual project={project} className="detail-visual" /><p className="output-caption">Area screenshot sistem. Tautan website dapat ditambahkan setelah dipublikasikan.</p></div>;
+}
 
 export default function Home() {
-  return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
-  );
+  const [filter, setFilter] = useState<Filter>("all");
+  const [query, setQuery] = useState("");
+  const [selectedId, setSelectedId] = useState(projects[0].id);
+  const [openProject, setOpenProject] = useState<Project | null>(null);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const filteredProjects = useMemo(() => projects.filter((project) => (filter === "all" || project.category === filter) && `${project.title} ${project.location} ${project.role}`.toLowerCase().includes(query.trim().toLowerCase())), [filter, query]);
+  const selectedProject = filteredProjects.find((project) => project.id === selectedId) ?? filteredProjects[0];
+  const openDetail = (project: Project) => { setSelectedId(project.id); setOpenProject(project); };
+  const navLinks = [{ href: "#overview", label: "Overview", icon: <Grid2X2 size={18} /> }, { href: "#atlas", label: "Project Atlas", icon: <Map size={18} /> }, { href: "#profile", label: "Profile & CV", icon: <BriefcaseBusiness size={18} /> }];
+
+  return <div className="site-shell">
+    <aside className={`sidebar ${mobileMenuOpen ? "sidebar-open" : ""}`}>
+      <div className="sidebar-brand"><span className="brand-mark">P<span>.</span></span><div><strong>Portfolio</strong><small>PLANNING WORKS</small></div></div>
+      <div className="sidebar-profile"><div className="avatar">NA</div><div><strong>{profile.name}</strong><span>{profile.title}</span></div></div>
+      <div className="sidebar-group-title">MENU</div>
+      <nav className="sidebar-nav" aria-label="Navigasi utama">{navLinks.map((link) => <a key={link.href} href={link.href} onClick={() => setMobileMenuOpen(false)}>{link.icon}<span>{link.label}</span>{link.href === "#atlas" && <span className="nav-count">06</span>}</a>)}</nav>
+      <div className="sidebar-spacer" />
+      <div className="sidebar-bottom"><div className="availability-dot" /><div><strong>Open to collaboration</strong><span>Planning, policy & spatial work</span></div></div>
+      <p className="sidebar-footnote">Portfolio concept · 2026</p>
+    </aside>
+    {mobileMenuOpen && <button className="mobile-scrim" aria-label="Tutup menu" onClick={() => setMobileMenuOpen(false)} />}
+
+    <main id="overview" className="main-content">
+      <header className="topbar"><button className="mobile-menu-button" aria-label="Buka menu" onClick={() => setMobileMenuOpen(true)}><Menu size={23} /></button><div className="breadcrumb">PORTFOLIO <ChevronRight size={14} /> <strong>OVERVIEW</strong></div><div className="topbar-right"><span className="demo-pill"><span /> DEMO CONTENT</span><span className="topbar-divider" /><span className="topbar-location"><MapPin size={16} /> Indonesia</span></div></header>
+      <div className="page-inner">
+        <section className="hero-section" aria-labelledby="hero-title"><div className="hero-copy"><p className="eyebrow hero-eyebrow"><span className="eyebrow-line" /> PORTFOLIO / URBAN & REGIONAL PLANNING</p><h1 id="hero-title">Membaca kota.<br /><em>Merancang masa depan.</em></h1><p className="hero-description">{profile.summary}</p><div className="hero-actions"><a href="#atlas" className="hero-primary">Jelajahi proyek <ArrowDown size={18} /></a><button className="hero-secondary" onClick={() => window.print()}><Download size={18} /> Print CV</button></div><div className="hero-foot"><span><Sparkles size={16} /> Data, place & people</span><span className="hero-foot-separator" /><span><MapPin size={16} /> Based in {profile.location}</span></div></div><div className="hero-art" aria-label="Ilustrasi peta perencanaan"><div className="hero-art-grid" /><div className="hero-art-ring ring-one" /><div className="hero-art-ring ring-two" /><svg viewBox="0 0 440 400" className="hero-art-route" fill="none"><path d="M-15 289C58 276 75 211 144 221s79 75 138 15 77-89 168-83" stroke="rgba(255,255,255,.18)" strokeWidth="24" /><path d="M-15 289C58 276 75 211 144 221s79 75 138 15 77-89 168-83" stroke="#f1bbad" strokeWidth="3" strokeDasharray="8 8" /><circle cx="145" cy="221" r="9" fill="#f5d8ca" /><circle cx="282" cy="236" r="9" fill="#f5d8ca" /><circle cx="372" cy="165" r="9" fill="#f5d8ca" /></svg><div className="hero-art-top">PLANNING<br />PORTFOLIO <span>2026</span></div><div className="hero-art-badge"><span className="badge-orbit"><MapPin size={22} /></span><span><small>FOCUS AREA</small><strong>Spatial thinking<br />for better places.</strong></span></div><div className="hero-art-bottom"><span>01 / 04</span><span>EXPLORE THE WORK</span></div></div></section>
+        <section className="stats-row" aria-label="Ringkasan portofolio"><div><strong>06<span>+</span></strong><span>Sample projects</span></div><div><strong>04</strong><span>Areas of focus</span></div><div><strong>03</strong><span>Ways to explore</span></div><p>Each place has a story.<br /><strong>Let&apos;s map the possibilities.</strong></p></section>
+
+        <section id="atlas" className="atlas-section"><div className="section-topline"><span>01 / FEATURED WORK</span><span>PROJECT ATLAS <b>✳</b></span></div><div className="atlas-intro"><SectionHeading eyebrow="EXPLORE THE PORTFOLIO" title="Project Atlas" description="Jelajahi proyek berdasarkan lokasi, bidang, dan bentuk hasil pekerjaan." /><span className="atlas-count">{filteredProjects.length.toString().padStart(2, "0")} <small>PROJECTS</small></span></div>
+          <div className="atlas-controls"><div className="filter-row" aria-label="Filter bidang proyek"><button className={filter === "all" ? "filter-chip active" : "filter-chip"} onClick={() => setFilter("all")}>All projects <span>{projects.length}</span></button>{categories.map((category) => <button key={category.id} className={filter === category.id ? "filter-chip active" : "filter-chip"} onClick={() => setFilter(category.id)}><i style={{ backgroundColor: category.color }} />{category.short}</button>)}</div><div className="filter-search"><Search size={18} /><input aria-label="Cari proyek atau lokasi" placeholder="Cari proyek atau lokasi..." value={query} onChange={(event) => setQuery(event.target.value)} /></div></div>
+          <Tabs defaultValue="map" className="archive-tabs"><div className="archive-toolbar"><span><SlidersHorizontal size={17} /> EXPLORE BY VIEW</span><TabsList aria-label="Tampilan arsip"><TabsTrigger value="map"><Map size={16} /> Map View</TabsTrigger><TabsTrigger value="gallery"><Grid2X2 size={16} /> Gallery</TabsTrigger><TabsTrigger value="list"><LayoutList size={16} /> List</TabsTrigger></TabsList></div>
+            <TabsContent value="map" className="atlas-map-layout"><div className="map-panel"><AtlasMap projects={filteredProjects} selectedId={selectedProject?.id} onOpen={openDetail} /><div className="map-overlay-title"><MapPin size={16} /> INDONESIA PROJECTS</div><div className="map-legend">{categories.map((category) => <span key={category.id}><i style={{ backgroundColor: category.color }} />{category.short}</span>)}</div></div><div className="map-side-panel"><div className="map-side-head"><div><small>SELECTED WORK</small><h3>Projects on the map</h3></div><span>{filteredProjects.length.toString().padStart(2, "0")}</span></div><div className="map-project-list">{filteredProjects.map((project) => <div key={project.id} className={`map-project-item ${selectedProject?.id === project.id ? "selected" : ""}`}><button className="map-project-select" onClick={() => setSelectedId(project.id)}><span className="map-project-item-top"><CategoryLabel category={project.category} /><span>{project.year}</span></span><strong>{project.title}</strong><span className="map-project-location"><MapPin size={14} /> {project.location}</span></button><button className="map-project-open" onClick={() => openDetail(project)}>Lihat detail <ArrowUpRight size={15} /></button></div>)}{filteredProjects.length === 0 && <div className="empty-state">Belum ada proyek yang cocok. Coba bidang atau kata kunci lain.</div>}</div><p className="map-side-tip"><MapPin size={15} /> Klik titik peta untuk membuka detail proyek.</p></div></TabsContent>
+            <TabsContent value="gallery" className="gallery-grid">{filteredProjects.map((project) => <button key={project.id} className="gallery-card" onClick={() => openDetail(project)}><ProjectVisual project={project} /><div className="gallery-card-body"><div className="gallery-card-meta"><CategoryLabel category={project.category} /><span>{project.year}</span></div><h3>{project.title}</h3><div className="gallery-card-footer"><span><MapPin size={15} /> {project.location}</span><span className="gallery-open"><ArrowUpRight size={18} /></span></div></div></button>)}{filteredProjects.length === 0 && <div className="empty-state">Belum ada proyek yang cocok. Coba bidang atau kata kunci lain.</div>}</TabsContent>
+            <TabsContent value="list" className="list-view"><div className="list-head"><span>PROJECT / TITLE</span><span>FIELD</span><span>LOCATION</span><span>YEAR</span><span /></div>{filteredProjects.map((project, index) => <button key={project.id} className="list-row" onClick={() => openDetail(project)}><span className="list-title"><small>{String(index + 1).padStart(2, "0")}</small><strong>{project.title}</strong></span><CategoryLabel category={project.category} /><span>{project.location}</span><span>{project.year}</span><ArrowUpRight size={18} /></button>)}{filteredProjects.length === 0 && <div className="empty-state">Belum ada proyek yang cocok. Coba bidang atau kata kunci lain.</div>}</TabsContent>
+          </Tabs><p className="sample-note"><Sparkles size={15} /> Konten proyek pada prototipe ini bersifat ilustratif dan siap diganti dengan pekerjaan asli.</p>
+        </section>
+
+        <section id="profile" className="profile-section"><div className="section-topline"><span>02 / ABOUT & EXPERIENCE</span><span>PROFILE & CV <b>✳</b></span></div><div className="profile-header"><SectionHeading eyebrow="THE PERSON BEHIND THE PLANS" title="Profile & CV" description="Pengalaman, keahlian, dan ketertarikan yang membentuk cara saya melihat sebuah tempat." /><Button variant="outline" onClick={() => window.print()}><Download size={17} /> Print CV</Button></div><div className="cv-layout"><div className="cv-main"><div className="cv-card cv-intro"><div className="cv-intro-icon">NA</div><div><span className="cv-kicker">HELLO, I&apos;M</span><h3>{profile.name}</h3><p>{profile.title} · {profile.location}</p><p className="cv-summary">{profile.summary}</p></div></div><div className="cv-card"><div className="cv-card-head"><span><BriefcaseBusiness size={18} /></span><h3>Work Experience</h3></div><div className="timeline">{profile.work.map((item, index) => <div className="timeline-item" key={index}><div className="timeline-year">{item.period}</div><div><h4>{item.role}</h4><strong>{item.organization}</strong><p>{item.description}</p></div></div>)}</div></div><div className="cv-card"><div className="cv-card-head"><span><GraduationCap size={18} /></span><h3>Educational Background</h3></div>{profile.education.map((item, index) => <div className="simple-entry" key={index}><div><h4>{item.degree}</h4><p>{item.school}</p></div><span>{item.period}</span></div>)}</div><div className="cv-card"><div className="cv-card-head"><span><Grid2X2 size={18} /></span><h3>Organizational Experience</h3></div>{profile.organization.map((item, index) => <div className="simple-entry" key={index}><div><h4>{item.role}</h4><p>{item.organization}</p></div><span>{item.period}</span></div>)}</div></div><div className="cv-aside"><div className="cv-card"><div className="cv-card-head"><span><Award size={18} /></span><h3>Certifications</h3></div><ul className="cert-list">{profile.certifications.map((item) => <li key={item}><span><Check size={15} /></span>{item}</li>)}</ul></div><div className="cv-card"><div className="cv-card-head"><span><Layers3 size={18} /></span><h3>Skills</h3></div><div className="skill-list">{profile.skills.map((skill) => <span key={skill}>{skill}</span>)}</div></div><div className="cv-card"><div className="cv-card-head"><span><Sparkles size={18} /></span><h3>Interests</h3></div><ul className="interest-list">{profile.interests.map((interest) => <li key={interest}>{interest}</li>)}</ul></div><div className="cv-aside-quote">“Good planning begins with understanding the people and places behind the data.”<span>PORTFOLIO NOTE</span></div></div></div></section>
+
+        <footer className="site-footer"><div><span className="footer-mark">P<span>.</span></span><p>Planning with purpose.<br />Designed for people and places.</p></div><div><span>PORTFOLIO CONCEPT</span><strong>Let&apos;s shape better places.</strong><span className="footer-contact-note">Tambahkan alamat kontak Anda di sini.</span></div></footer>
+      </div>
+    </main>
+    <Dialog open={!!openProject} onOpenChange={(open) => { if (!open) setOpenProject(null); }}><DialogContent className="project-dialog">{openProject && <><div className="dialog-hero"><ProjectVisual project={openProject} /><span className="dialog-demo">DEMO PROJECT</span></div><div className="dialog-scroll"><div className="dialog-meta"><CategoryLabel category={openProject.category} /><span><MapPin size={15} /> {openProject.location}</span><span>{openProject.year}</span></div><DialogTitle className="dialog-title">{openProject.title}</DialogTitle><DialogDescription className="dialog-description">{openProject.summary}</DialogDescription><div className="dialog-facts"><div><small>ROLE</small><strong>{openProject.role}</strong></div><div><small>OUTPUT</small><strong>{openProject.deliverable}</strong></div></div><div className="dialog-output-head"><h3>Project output</h3><span>PREVIEW / ILLUSTRATIVE</span></div><DetailOutput project={openProject} /></div></>}</DialogContent></Dialog>
+  </div>;
 }

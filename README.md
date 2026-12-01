@@ -1,36 +1,21 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Planning Portfolio
 
-## Getting Started
+Prototipe **personal CV + interactive project atlas** bertema putih dan maroon. Dibangun dengan Next.js 16, Tailwind CSS 4, komponen UI bergaya shadcn (Radix UI), dan MapLibre GL.
 
-First, run the development server:
+## Menjalankan
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Buka `http://localhost:3000`. Untuk memeriksa build produksi, jalankan `npm run build`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Mengganti konten contoh
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- Profil, pendidikan, pengalaman kerja, organisasi, sertifikasi, keahlian, dan minat ada di `lib/portfolio.ts` pada objek `profile`.
+- Enam proyek contoh, kategori, warna, koordinat, dan jenis output ada di `lib/portfolio.ts` pada array `projects`.
+- Tampilan detail menurut jenis output ada di `DetailOutput` dalam `app/page.tsx`. Ganti PDF contoh di `public/sample-policy-brief.pdf`, layer GeoJSON ilustratif di `components/atlas-map.tsx`, serta ilustrasi proyek di `components/project-visual.tsx` dengan aset asli.
+- Tombol **Print CV** memanggil dialog cetak browser. Layout cetaknya diatur oleh `@media print` dalam `app/globals.css`.
 
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Proyek dan seluruh isi CV masih **data ilustratif**. Peta dasar memuat tile dari CARTO/OpenStreetMap sehingga memerlukan koneksi internet pada browser. Seluruh hasil kerja dan klaim profesional perlu diganti dengan materi asli sebelum portfolio dipublikasikan.
